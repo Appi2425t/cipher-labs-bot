@@ -233,9 +233,10 @@ class AdminCog(commands.Cog):
                 embed3.add_field(
                     name="Panels (Admin Only)",
                     value=(
-                        "`.panel exchange [#channel]` — Post exchange panel\n"
-                        "`.panel create-exchange` — Create panel via modal\n"
-                        "`.panel create-support` — Create support panel\n"
+                "`.panel cash [#channel]` — Post cash exchange panel\n"
+                "`.panel exchange [#channel]` — Post full exchange panel\n"
+                "`.panel create-exchange` — Create panel via modal\n"
+                "`.panel create-support` — Create support panel\n"
                         "`.panel list` — List all panels with IDs\n"
                         "`.panel edit <id>` — Edit a panel\n"
                         "`.panel delete <id>` — Delete a panel\n"

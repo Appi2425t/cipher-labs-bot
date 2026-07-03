@@ -238,7 +238,7 @@ class PanelCog(commands.Cog):
 
     @commands.group(name="panel", invoke_without_command=True)
     async def panel(self, ctx: commands.Context):
-        await ctx.send("Usage: `.panel create-exchange`, `.panel create-support`, `.panel list`, `.panel delete <id>`, `.panel send <id> #channel`")
+        await ctx.send("Usage: `.panel cash`, `.panel exchange`, `.panel create-exchange`, `.panel create-support`, `.panel list`, `.panel delete <id>`, `.panel send <id> #channel`")
 
     @panel.command(name="create-exchange")
     async def create_exchange(self, ctx: commands.Context):
@@ -247,6 +247,48 @@ class PanelCog(commands.Cog):
             await ctx.send("❌ Admin only.")
             return
         await ctx.send("Opening panel creation modal... Please use the button below.", view=CreateExchangeButtonView(self.bot))
+
+    @panel.command(name="cash")
+    async def cash_exchange(self, ctx: commands.Context, channel: discord.TextChannel = None):
+        """Create a cash exchange panel with INR/Crypto rates."""
+        config = await self.bot.db.get_config(ctx.guild.id)
+        if not has_admin_role(ctx.author, config):
+            await ctx.send("❌ Admin only.")
+            return
+
+        target = channel or ctx.channel
+        rate_i2c = config.get("rate_i2c") or 103.0
+        rate_c2i = config.get("rate_c2i_below") or 97
+
+        description = (
+            f"₹ **CASH 2 CRYPTO**\n"
+            f"> {rate_i2c}/$ Any Amount\n\n"
+            f"🪙 **CRYPTO 2 CASH**\n"
+            f"> {rate_c2i} for $1\n\n"
+            f"Read our rules before proceeding.\n"
+            f"Fixed rates. No negotiations.\n\n"
+            f"**TRUSTED & SAFE SERVICE**"
+        )
+
+        embed = discord.Embed(
+            title="🌸 CIPHER LABS 🌸",
+            description=description,
+            color=0xf1c40f
+        )
+        embed.set_footer(text="Cipher Labs • Trusted Exchange")
+
+        view = ExchangePanelView(self.bot)
+        msg = await target.send(embed=embed, view=view)
+
+        await self.bot.db.create_panel(
+            ctx.guild.id, target.id, msg.id,
+            "🌸 CIPHER LABS 🌸", description, 0xf1c40f,
+            "Cipher Labs • Trusted Exchange", None, "cash"
+        )
+        if target != ctx.channel:
+            await ctx.send(f"✅ Cash exchange panel posted in {target.mention}")
+        else:
+            await ctx.message.delete()
 
     @panel.command(name="exchange")
     async def quick_exchange(self, ctx: commands.Context, channel: discord.TextChannel = None):
