@@ -71,6 +71,12 @@ class Database:
         await self._run_migrations()
 
     async def _connect_with_retry(self):
+        if not self.database_url:
+            print("[DB] No DATABASE_URL set — running in degraded mode (in-memory storage)")
+            self._fallback = MemoryStorage()
+            self._degraded = True
+            return
+
         for attempt in range(self._retries + 1):
             try:
                 self.pool = await asyncpg.create_pool(

@@ -92,23 +92,13 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Edit `.env` and add your Discord bot token and PostgreSQL connection string:
-
-```env
-DISCORD_TOKEN=your_bot_token_here
-PREFIX=.
-DATABASE_URL=postgresql://user:password@localhost:5432/cipherlabs
-```
-
-For local development, you can use a local PostgreSQL instance or a free service like [Neon](https://neon.tech) or [Supabase](https://supabase.com).
-
 Edit `.env` and add your Discord bot token:
 
 ```env
 DISCORD_TOKEN=your_bot_token_here
-PREFIX=.
-DATABASE_URL=postgresql://user:password@host:port/dbname
 ```
+
+That's it! Railway auto-injects the database URL when you add a PostgreSQL database.
 
 ### 5. Run the bot
 
@@ -146,13 +136,14 @@ In your Railway project dashboard, go to **Variables** and add:
 | Variable | Value |
 |----------|-------|
 | `DISCORD_TOKEN` | Your bot token from [Discord Developer Portal](https://discord.com/developers/applications) |
-| `PREFIX` | `.` |
 
 Then add a **PostgreSQL database** to your Railway project:
 
 1. Go to your Railway project dashboard
 2. Click **"+ New"** → **"Database"** → **"PostgreSQL"**
 3. Railway will auto-inject a `DATABASE_URL` variable into your service
+
+That's all you need — no other variables required!
 
 ### 4. Deploy
 

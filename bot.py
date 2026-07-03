@@ -14,8 +14,6 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not TOKEN:
     raise SystemExit("DISCORD_TOKEN is not set. Add it to your .env file or environment variables.")
-if not DATABASE_URL:
-    raise SystemExit("DATABASE_URL is not set. Add your PostgreSQL connection string to .env or environment variables.")
 
 
 async def get_prefix(bot, message):
