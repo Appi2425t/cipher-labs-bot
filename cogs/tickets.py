@@ -201,7 +201,7 @@ async def open_ticket(bot, interaction: discord.Interaction, category: str, moda
     deal_amount_usd = None
     deal_amount_inr = None
     if modal_answers:
-        if category == "i2c":
+        if category in ("upi", "cash"):
             try:
                 inr_amount = float(modal_answers.get("Amount (INR)", "0").replace(",", ""))
                 deal_amount_inr = inr_amount
@@ -227,9 +227,19 @@ async def open_ticket(bot, interaction: discord.Interaction, category: str, moda
             except (ValueError, TypeError):
                 pass
 
-    # Create channel
+    # Create channel — use per-type category, fallback to generic
     category_obj = None
-    if config.get("ticket_category"):
+    category_map = {
+        "upi": "ticket_category_upi",
+        "cash": "ticket_category_cash",
+        "c2i": "ticket_category_c2i",
+        "support": "ticket_category_support",
+        "dispute": "ticket_category_support",
+    }
+    category_key = category_map.get(category)
+    if category_key and config.get(category_key):
+        category_obj = guild.get_channel(config[category_key])
+    if not category_obj and config.get("ticket_category"):
         category_obj = guild.get_channel(config["ticket_category"])
 
     username_short = interaction.user.name[:8].lower()

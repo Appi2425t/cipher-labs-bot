@@ -4,9 +4,9 @@ import json
 from datetime import datetime
 
 CATEGORY_INFO = {
-    "i2c": {"label": "INR → Crypto", "emoji": "💸", "short": "I2C"},
+    "upi": {"label": "UPI Exchange", "emoji": "📱", "short": "UPI"},
+    "cash": {"label": "Cash Exchange", "emoji": "💵", "short": "Cash"},
     "c2i": {"label": "Crypto → INR", "emoji": "💰", "short": "C2I"},
-    "c2c": {"label": "Crypto → Crypto", "emoji": "🔄", "short": "C2C"},
     "support": {"label": "Support", "emoji": "🎧", "short": "Support"},
     "dispute": {"label": "Dispute / Issue", "emoji": "⚠️", "short": "Dispute"},
 }
@@ -121,7 +121,7 @@ def build_ticket_embed(category: str, user: discord.Member, ticket_number: int, 
         embed.add_field(name="Details", value=details, inline=False)
 
     # Show calculated exchange amounts
-    if category == "i2c" and deal_amount_inr and deal_amount_usd:
+    if category in ("upi", "cash") and deal_amount_inr and deal_amount_usd:
         rate = config.get("rate_i2c", 101) if config else 101
         embed.add_field(
             name="💰 Exchange Calculation",
@@ -136,15 +136,6 @@ def build_ticket_embed(category: str, user: discord.Member, ticket_number: int, 
         embed.add_field(
             name="💰 Exchange Calculation",
             value=f"**Paying:** ${deal_amount_usd:,.2f}\n**Receiving:** ₹{deal_amount_inr:,.2f}\n**Rate:** ₹{rate} per $1",
-            inline=False
-        )
-    elif category == "c2c" and deal_amount_usd:
-        rate_c2c = config.get("rate_c2c", 100) if config else 100
-        fee_pct = round(100 - rate_c2c, 1)
-        receive = deal_amount_usd * (rate_c2c / 100)
-        embed.add_field(
-            name="💰 Exchange Calculation",
-            value=f"**Sending:** ${deal_amount_usd:,.2f}\n**Receiving:** ~${receive:,.2f}\n**Fee:** {fee_pct}%",
             inline=False
         )
 

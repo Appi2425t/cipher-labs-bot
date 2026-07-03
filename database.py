@@ -193,6 +193,10 @@ class Database:
                     log_channel BIGINT,
                     transcript_channel BIGINT,
                     ticket_category BIGINT,
+                    ticket_category_upi BIGINT,
+                    ticket_category_cash BIGINT,
+                    ticket_category_c2i BIGINT,
+                    ticket_category_support BIGINT,
                     admin_roles TEXT DEFAULT '[]',
                     mod_roles TEXT DEFAULT '[]',
                     staff_roles TEXT DEFAULT '[]',
@@ -348,6 +352,21 @@ class Database:
                 await conn.execute(
                     "UPDATE exchanger_details SET pan_front_url = pan_url WHERE pan_front_url IS NULL AND pan_url IS NOT NULL"
                 )
+
+            # Add per-type ticket categories
+            columns = await conn.fetch(
+                "SELECT column_name FROM information_schema.columns WHERE table_name = 'guild_config'"
+            )
+            col_names = {row['column_name'] for row in columns}
+
+            if "ticket_category_upi" not in col_names:
+                await conn.execute("ALTER TABLE guild_config ADD COLUMN ticket_category_upi BIGINT")
+            if "ticket_category_cash" not in col_names:
+                await conn.execute("ALTER TABLE guild_config ADD COLUMN ticket_category_cash BIGINT")
+            if "ticket_category_c2i" not in col_names:
+                await conn.execute("ALTER TABLE guild_config ADD COLUMN ticket_category_c2i BIGINT")
+            if "ticket_category_support" not in col_names:
+                await conn.execute("ALTER TABLE guild_config ADD COLUMN ticket_category_support BIGINT")
 
     # --- Guild Config ---
     async def get_config(self, guild_id: int) -> dict:

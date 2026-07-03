@@ -165,6 +165,81 @@ class SetupCog(commands.Cog):
         await self.bot.db.set_limit(ctx.guild.id, member.id, limit)
         await ctx.send(f"✅ {member.mention}'s deal limit set to **${limit:,.2f}**")
 
+    @commands.group(name="ch", invoke_without_command=True)
+    async def ch_cmd(self, ctx: commands.Context):
+        """Set ticket categories for different exchange types."""
+        config = await self.bot.db.get_config(ctx.guild.id)
+        if not has_admin_role(ctx.author, config):
+            await ctx.send("❌ Admin only.")
+            return
+
+        upi = f"<#{config['ticket_category_upi']}>" if config.get("ticket_category_upi") else "Not set"
+        cash = f"<#{config['ticket_category_cash']}>" if config.get("ticket_category_cash") else "Not set"
+        c2i = f"<#{config['ticket_category_c2i']}>" if config.get("ticket_category_c2i") else "Not set"
+        support = f"<#{config['ticket_category_support']}>" if config.get("ticket_category_support") else "Not set"
+        fallback = f"<#{config['ticket_category']}>" if config.get("ticket_category") else "Not set"
+
+        embed = discord.Embed(title="Ticket Categories", color=discord.Color.blue())
+        embed.add_field(name="UPI Exchange", value=upi, inline=True)
+        embed.add_field(name="Cash Exchange", value=cash, inline=True)
+        embed.add_field(name="Crypto 2 INR", value=c2i, inline=True)
+        embed.add_field(name="Support", value=support, inline=True)
+        embed.add_field(name="Fallback (all types)", value=fallback, inline=True)
+        embed.set_footer(text="Usage: .ch upi #channel | .ch cash #channel | .ch c2i #channel | .ch support #channel")
+        await ctx.send(embed=embed)
+
+    @ch_cmd.command(name="upi")
+    async def ch_upi(self, ctx: commands.Context, channel: discord.TextChannel):
+        config = await self.bot.db.get_config(ctx.guild.id)
+        if not has_admin_role(ctx.author, config):
+            await ctx.send("❌ Admin only.")
+            return
+        await self.bot.db.update_config(ctx.guild.id, ticket_category_upi=channel.id)
+        await ctx.send(f"✅ UPI exchange tickets will go to {channel.mention}")
+
+    @ch_cmd.command(name="cash")
+    async def ch_cash(self, ctx: commands.Context, channel: discord.TextChannel):
+        config = await self.bot.db.get_config(ctx.guild.id)
+        if not has_admin_role(ctx.author, config):
+            await ctx.send("❌ Admin only.")
+            return
+        await self.bot.db.update_config(ctx.guild.id, ticket_category_cash=channel.id)
+        await ctx.send(f"✅ Cash exchange tickets will go to {channel.mention}")
+
+    @ch_cmd.command(name="c2i")
+    async def ch_c2i(self, ctx: commands.Context, channel: discord.TextChannel):
+        config = await self.bot.db.get_config(ctx.guild.id)
+        if not has_admin_role(ctx.author, config):
+            await ctx.send("❌ Admin only.")
+            return
+        await self.bot.db.update_config(ctx.guild.id, ticket_category_c2i=channel.id)
+        await ctx.send(f"✅ Crypto 2 INR tickets will go to {channel.mention}")
+
+    @ch_cmd.command(name="support")
+    async def ch_support(self, ctx: commands.Context, channel: discord.TextChannel):
+        config = await self.bot.db.get_config(ctx.guild.id)
+        if not has_admin_role(ctx.author, config):
+            await ctx.send("❌ Admin only.")
+            return
+        await self.bot.db.update_config(ctx.guild.id, ticket_category_support=channel.id)
+        await ctx.send(f"✅ Support tickets will go to {channel.mention}")
+
+    @ch_cmd.command(name="all")
+    async def ch_all(self, ctx: commands.Context, channel: discord.TextChannel):
+        config = await self.bot.db.get_config(ctx.guild.id)
+        if not has_admin_role(ctx.author, config):
+            await ctx.send("❌ Admin only.")
+            return
+        await self.bot.db.update_config(
+            ctx.guild.id,
+            ticket_category_upi=channel.id,
+            ticket_category_cash=channel.id,
+            ticket_category_c2i=channel.id,
+            ticket_category_support=channel.id,
+            ticket_category=channel.id
+        )
+        await ctx.send(f"✅ All ticket types will go to {channel.mention}")
+
 
 async def setup(bot):
     await bot.add_cog(SetupCog(bot))

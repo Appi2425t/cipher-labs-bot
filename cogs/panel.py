@@ -12,9 +12,12 @@ class I2CModal(ui.Modal, title="💸 INR → Crypto Exchange"):
     crypto_type = ui.TextInput(label="Crypto Type", placeholder="USDT / SOL / LTC / BTC", required=True)
     payment_app = ui.TextInput(label="Payment App", placeholder="MBK / GPay / PhonePe", required=True)
 
-    def __init__(self, bot):
+    def __init__(self, bot, category="upi"):
         super().__init__()
         self.bot = bot
+        self.category = category
+        if category == "cash":
+            self.title = "💵 Cash → Crypto Exchange"
 
     async def on_submit(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
@@ -24,7 +27,7 @@ class I2CModal(ui.Modal, title="💸 INR → Crypto Exchange"):
             "Payment App": self.payment_app.value,
         }
         from cogs.tickets import open_ticket
-        await open_ticket(self.bot, interaction, "i2c", modal_answers)
+        await open_ticket(self.bot, interaction, self.category, modal_answers)
 
 
 class C2IModal(ui.Modal, title="💰 Crypto → INR Exchange"):
@@ -114,20 +117,20 @@ class ExchangeSelect(ui.Select):
     def __init__(self, bot):
         self.bot = bot
         options = [
-            discord.SelectOption(label="INR 2 Crypto", value="i2c", emoji="💸", description="Pay with INR, receive crypto"),
+            discord.SelectOption(label="UPI Exchange", value="upi", emoji="📱", description="Pay with UPI, receive crypto"),
+            discord.SelectOption(label="Cash Exchange", value="cash", emoji="💵", description="Pay with cash, receive crypto"),
             discord.SelectOption(label="Crypto 2 INR", value="c2i", emoji="💰", description="Send crypto, receive INR"),
-            discord.SelectOption(label="Crypto 2 Crypto", value="c2c", emoji="🔄", description="Swap one crypto for another"),
         ]
         super().__init__(placeholder="Select exchange type to open a ticket...", options=options, custom_id="panel:exchange_select")
 
     async def callback(self, interaction: discord.Interaction):
         value = self.values[0]
-        if value == "i2c":
-            await interaction.response.send_modal(I2CModal(self.bot))
+        if value == "upi":
+            await interaction.response.send_modal(I2CModal(self.bot, category="upi"))
+        elif value == "cash":
+            await interaction.response.send_modal(I2CModal(self.bot, category="cash"))
         elif value == "c2i":
             await interaction.response.send_modal(C2IModal(self.bot))
-        elif value == "c2c":
-            await interaction.response.send_modal(C2CModal(self.bot))
 
 
 class SupportPanelView(ui.View):
